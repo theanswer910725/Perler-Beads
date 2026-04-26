@@ -93,11 +93,9 @@ import MagnifierSelectionOverlay from '../components/MagnifierSelectionOverlay';
 import { loadPaletteSelections, savePaletteSelections, presetToSelections, PaletteSelections } from '../utils/localStorageUtils';
 import { TRANSPARENT_KEY, transparentColorData } from '../utils/pixelEditingUtils';
 
-// 1. 导入新的 DonationModal 组件
-import DonationModal from '../components/DonationModal';
 import FocusModePreDownloadModal from '../components/FocusModePreDownloadModal';
 import ImageCropperModal from '../components/ImageCropperModal';
-
+import AIOptimizeModal from '../components/AIOptimizeModal';
 
 export default function Home() {
   const [originalImageSrc, setOriginalImageSrc] = useState<string | null>(null);
@@ -131,8 +129,6 @@ export default function Home() {
   const [selectedColor, setSelectedColor] = useState<MappedPixel | null>(null);
   // 新增：一键擦除模式状态
   const [isEraseMode, setIsEraseMode] = useState<boolean>(false);
-  // 新增状态变量：控制打赏弹窗
-  const [isDonationModalOpen, setIsDonationModalOpen] = useState<boolean>(false);
   // 新增状态变量：控制教程弹窗
   const [isTutorialModalOpen, setIsTutorialModalOpen] = useState<boolean>(false);
   const [customPaletteSelections, setCustomPaletteSelections] = useState<PaletteSelections>({});
@@ -194,7 +190,8 @@ export default function Home() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [pendingFile, setPendingFile] = useState<File | null>(null);
 
-
+  // 新增：AI优化弹窗状态
+  const [isAIOptimizeOpen, setIsAIOptimizeOpen] = useState<boolean>(false);
 
   // 放大镜切换处理函数
   const handleToggleMagnifier = () => {
@@ -664,7 +661,34 @@ export default function Home() {
     setPendingFile(null);
   };
 
+  // 处理AI优化打开
+  const handleAIOptimizeOpen = () => {
+    if (!originalImageSrc) {
+      alert('请先上传图片');
+      return;
+    }
+    setIsAIOptimizeOpen(true);
+  };
 
+  // 处理AI优化关闭
+  const handleAIOptimizeClose = () => {
+    setIsAIOptimizeOpen(false);
+  };
+
+  // 处理AI优化完成
+  const handleAIOptimized = (optimizedImageSrc: string) => {
+    // 使用优化后的图片替换原图，并重新处理
+    setOriginalImageSrc(optimizedImageSrc);
+    setMappedPixelData(null);
+    setGridDimensions(null);
+    setColorCounts(null);
+    setTotalBeadCount(0);
+    setInitialGridColorKeys(new Set());
+    setRemapTrigger(prev => prev + 1);
+
+    // 重置手动上色模式
+    setIsManualColoringMode(false);
+    setSelectedColor(null);
     setIsEraseMode(false);
   };
 
@@ -1967,7 +1991,7 @@ export default function Home() {
 
             {/* Ultra fancy brand name and tool name with hyper cute decorations */}
             <div className="relative flex flex-col items-center space-y-3">
-              {/* Brand name - LDB with ultra fancy effects */}
+              {/* Brand name - 拼豆豆 with ultra fancy effects */}
               <div className="relative">
                 <h1 className="relative text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 via-blue-500 to-cyan-400 tracking-wider drop-shadow-2xl transform hover:scale-105 transition-transform duration-300 animate-bounce">
                   拼豆豆
@@ -1990,7 +2014,7 @@ export default function Home() {
                 <div className="absolute bottom-1 right-0 w-1 h-1 bg-purple-300 rounded-full animate-pulse delay-1000"></div>
               </div>
               
-              {/* Tool name - 拼豆底稿生成器 with hyper cute style */}
+              {/* Tool name - 生成高质量的拼豆底稿 with hyper cute style */}
               <div className="relative">
                 <h2 className="relative text-xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-teal-500 via-green-500 to-emerald-400 tracking-widest transform hover:scale-102 transition-all duration-300">
                   生成高质量的拼豆底稿
@@ -2143,7 +2167,16 @@ export default function Home() {
                   >
                     应用数字
                   </button>
-
+                  <button
+                    onClick={handleAIOptimizeOpen}
+                    disabled={!originalImageSrc}
+                    className="inline-flex items-center justify-center h-9 px-3 text-sm rounded-md border border-purple-200 dark:border-purple-700 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-800/40 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                  >
+                    <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    AI优化
+                  </button>
                   <button
                     onClick={handleAutoRemoveBackground}
                     disabled={!mappedPixelData || !gridDimensions}
@@ -2493,7 +2526,7 @@ export default function Home() {
                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                  </svg>
-                 进入专心拼豆模式
+                 进入专心拼豆模式（AplhaTest）
              </button>
             </div>
         )} {/* ++ End of RENDER Enter Manual Mode Button ++ */}
@@ -2597,8 +2630,6 @@ export default function Home() {
 
       {/* Apply dark mode styles to the Footer */}
       <footer className="w-full md:max-w-4xl mt-10 mb-6 py-6 text-center text-xs sm:text-sm text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-800/50 rounded-lg shadow-inner">
-
-        {/* Donation button styles are likely fine */}
         <div className="flex gap-3 justify-center mb-5">
           {/* 帮助教程按钮 */}
           <button
@@ -2613,9 +2644,6 @@ export default function Home() {
           </button>
         </div>
       </footer>
-
-      {/* Donation Modal - 现在使用新的组件 */}
-      <DonationModal isOpen={isDonationModalOpen} onClose={() => setIsDonationModalOpen(false)} />
 
       {/* 帮助教程弹窗 */}
       {isTutorialModalOpen && (
@@ -2727,8 +2755,14 @@ export default function Home() {
         onConfirm={handleCropConfirm}
       />
 
-
+      {/* AI优化弹窗 */}
+      <AIOptimizeModal
+        imageSrc={originalImageSrc || ''}
+        isOpen={isAIOptimizeOpen}
+        onClose={handleAIOptimizeClose}
+        onOptimized={handleAIOptimized}
+      />
     </div>
-  </>
+   </>
   );
 }
