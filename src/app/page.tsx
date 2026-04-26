@@ -131,6 +131,8 @@ export default function Home() {
   const [isEraseMode, setIsEraseMode] = useState<boolean>(false);
   // 新增状态变量：控制教程弹窗
   const [isTutorialModalOpen, setIsTutorialModalOpen] = useState<boolean>(false);
+  // 错误提示状态
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [customPaletteSelections, setCustomPaletteSelections] = useState<PaletteSelections>({});
   const [isCustomPaletteEditorOpen, setIsCustomPaletteEditorOpen] = useState<boolean>(false);
   const [isCustomPalette, setIsCustomPalette] = useState<boolean>(false);
@@ -664,7 +666,7 @@ export default function Home() {
   // 处理AI优化打开
   const handleAIOptimizeOpen = () => {
     if (!originalImageSrc) {
-      alert('请先上传图片');
+      setErrorMessage('请先上传图片');
       return;
     }
     setIsAIOptimizeOpen(true);
@@ -1964,6 +1966,22 @@ export default function Home() {
 
     {/* Apply dark mode styles to the main container */}
     <div className="min-h-screen p-4 sm:p-6 flex flex-col items-center bg-gradient-to-b from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 font-[family-name:var(--font-geist-sans)] overflow-x-hidden">
+      {/* 错误提示 */}
+      {errorMessage && (
+        <div className="w-full max-w-md mb-4 p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg shadow-md">
+          <div className="flex items-center justify-between">
+            <p className="text-red-600 dark:text-red-400 text-sm font-medium">{errorMessage}</p>
+            <button
+              onClick={() => setErrorMessage(null)}
+              className="text-red-400 hover:text-red-600 dark:hover:text-red-300 transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
       {/* Apply dark mode styles to the header */}
       <header className="w-full md:max-w-4xl text-center mt-6 mb-8 sm:mt-8 sm:mb-10 relative overflow-hidden">
         {/* Adjust decorative background colors for dark mode */}
@@ -2526,7 +2544,7 @@ export default function Home() {
                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                  </svg>
-                 进入专心拼豆模式（AplhaTest）
+                 进入专心拼豆模式
              </button>
             </div>
         )} {/* ++ End of RENDER Enter Manual Mode Button ++ */}
